@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор паролей</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .container { margin-bottom: 20px; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
+        label { display: block; margin: 10px 0 5px; }
+        button { margin-top: 10px; padding: 10px 15px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 4px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Генератор паролей</h1>
+    
+    <div class="container">
+        <h2>Простой пароль (GET)</h2>
+        <button onclick="getSimplePassword()">Сгенерировать</button>
+        <pre id="result1">Результат появится здесь...</pre>
+    </div>
+
+    <div class="container">
+        <h2>Сложный пароль через Query (GET)</h2>
+        <label>Длина: <input type="number" id="length" value="14"></label>
+        <label><input type="checkbox" id="numbers" checked> Цифры</label>
+        <label><input type="checkbox" id="symbols" checked> Символы</label>
+        <button onclick="getCustomPassword()">Сгенерировать</button>
+        <pre id="result2">Результат появится здесь...</pre>
+    </div>
+
+    <div class="container">
+        <h2>Пароль через тело запроса (POST)</h2>
+        <label>Длина: <input type="number" id="postLength" value="16"></label>
+        <label><input type="checkbox" id="postNumbers" checked> Цифры</label>
+        <label><input type="checkbox" id="postSymbols" checked> Символы</label>
+        <button onclick="postPassword()">Отправить POST</button>
+        <pre id="result3">Результат появится здесь...</pre>
+    </div>
+
+    <script>
+        const apiBase = '/passwords';
+
+        async function getSimplePassword() {
+            const response = await fetch(`${apiBase}/generate`);
+            const data = await response.json();
+            document.getElementById('result1').textContent = data['password'];
+        }
+
+        async function getCustomPassword() {
+            const length = document.getElementById('length').value;
+            const numbers = document.getElementById('numbers').checked;
+            const symbols = document.getElementById('symbols').checked;
+            
+            const url = `${apiBase}/generate/custom?length=${length}&numbers=${numbers}&symbols=${symbols}`;
+            const response = await fetch(url);
+            const data = await response.json();
+            document.getElementById('result2').textContent = data['password'];
+        }
+
+        async function postPassword() {
+            const length = document.getElementById('postLength').value;
+            const useNumbers = document.getElementById('postNumbers').checked;
+            const useSymbols = document.getElementById('postSymbols').checked;
+
+            const response = await fetch(`${apiBase}/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ length, useNumbers, useSymbols })
+            });
+            const data = await response.json();
+            document.getElementById('result3').textContent = data['password'];
+        }
+    </script>
+</body>
+</html>
